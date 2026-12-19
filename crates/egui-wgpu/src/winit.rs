@@ -749,6 +749,16 @@ impl Painter {
                     SurfaceErrorAction::SkipFrame => {}
                 }
                 if !capture {
+                    // No frame to draw this time (the window is covered, or the surface is being
+                    // reconfigured), but this pass may still have created textures above. Free the
+                    // ones egui let go of now: a window that stays covered while its app keeps
+                    // making textures would otherwise hold every old one until it is shown again.
+                    // Nothing from this pass was submitted, so they are not in use by it.
+                    let mut renderer = render_state.renderer.write();
+                    #[expect(clippy::iter_over_hash_type)] // Order doesn't matter here
+                    for id in textures_delta.free.drain() {
+                        renderer.free_texture(&id);
+                    }
                     return vsync_sec;
                 }
                 None

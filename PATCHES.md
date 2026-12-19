@@ -221,3 +221,9 @@ The canonical immutable winit pin and lock are now aligned. Managed `canonical-l
 `audit34` passed lock generation and locked/offline metadata validation; the only dependency
 identity change was the qualified local winit source becoming its exact canonical Git revision.
 Consumer egui-family pins and their canonical locks remain a separate landing step.
+
+## EcoPDF patches (Saimirbaci/egui, branch `ecopdf`, on storytold/egui `725a39fc`)
+
+| # | Crate | Change | Upstream | Source |
+|---|---|---|---|---|
+| X1 | egui-wgpu | `Painter::paint_and_update_textures` frees the textures egui released even when it skips the frame (no surface texture: the window is covered, or the surface is being reconfigured). It already created that pass's new textures, so a covered window whose app kept making textures held every old one until it was shown again: scrolling 150 pages of a PDF while the window was covered grew EcoPDF from about 330 MB to 1.5 GB; with the patch it stays at about 330–380 MB. `Texture::destroy` defers a texture that still has a pending write. | not proposed | EcoPDF memory investigation, 2026-12-19 |
